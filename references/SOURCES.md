@@ -13,7 +13,7 @@
 - `templates/` ← `skills/rstar-rule-author/templates/`（逐字节复制）
 - `fixtures/` ← `skills/rstar-rule-author/fixtures/`（逐字节复制；含 android-rstar-skill-lab 合成 App 源码/构建说明/场景清单/canonical 规则）
 - `references/` 教程等 ← `skills/rstar-rule-author/references/`（仅改写指向 `docs/rules/` 的链接为包内本地相对路径）
-- `SKILL.md` ← `skills/rstar-rule-author/SKILL.md`（仅改写指向 `docs/rules/` 的链接为包内本地相对路径）
+- `SKILL.md` ← `skills/rstar-rule-author/` 的仓库源 Skill 说明（打包时改名为包内入口 `SKILL.md`；仅改写指向 `docs/rules/` 的链接为包内本地相对路径）
 - `VERSION` ← `skills/rstar-rule-author/VERSION`
 - `LICENSE` ← 仓库根 `LICENSE`（逐字节原样复制，MITNC-1.0）
 - `QUICKSTART.md` ← `docs/skills/quick-start.md`（仅改写相对链接为包内路径或仓库地址）
@@ -23,4 +23,4 @@
 
 ## SkillHub 变体
 
-本目录由 `scripts/package_skillhub.py` 在发布包副本上生成：仅在此副本的 `SKILL.md` frontmatter 注入 `slug`/`version`/`displayName`/`summary`/`license`/`homepage`/`tags`（仓库源 `SKILL.md` 不含平台字段），并按最终内容重算 `SHA256SUMS`。
+本目录由 `scripts/package_skillhub.py` 在发布包副本上生成：仅在此副本的 `SKILL.md` frontmatter 注入 `slug`/`version`/`displayName`/`summary`/`license`/`homepage`/`tags`（仓库源说明文件不含平台字段），并按最终内容重算 `SHA256SUMS`。
