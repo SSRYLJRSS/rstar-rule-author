@@ -15,7 +15,9 @@
 | `emit` | `type → amount → currency → time → timeFallback → merchant → note → accountFrom → accountTo → orderId → categoryHint → pageKind → sourcePolicy → empty → fallbacks` |
 
 - `schema` 必须为 `2`，`minEngine` 必须为 `2`；`mode` ∈ `a11y | notice | ocr`。
-- `apps[].packageNames` 必须是规范 §9.1 `CANONICAL_APPS` 中的精确包名/前缀。
+- `apps[].packageNames` 通过规范 §9.1 P1 护栏：`a11y` 允许非 canonical 的 2+ 段前缀，`notice`/`ocr`
+  的非 canonical 仅允许精确包名；仍禁自家包、系统 UI/输入法前缀与吞并 canonical 的前缀。每包去重后
+  最多 100 个唯一 spec。
 - 顶层 `id` 不可用官方保留 id `rstar.official`（官方包由发布流程生成）。
 
 ## Source 与值的类型
@@ -105,10 +107,10 @@
 | `unsupported_rule_feature` | 对象出现未冻结键（首先按输入文档序扫描） |
 | `min_engine_required` | `schema: 2` 但缺 `minEngine` 或 `< 2` |
 | `min_engine_too_new` | `minEngine > 2` |
-| `unsupported_schema` | `schema` 不是 1 或 2 |
+| `unsupported_schema` | `schema` 不是 2（包括旧版 `schema: 1`） |
 | `invalid_scene` | rule 引用了未声明或跨 App 的 scene |
 | `too_many_rules` | 规则/App 数量超静态上限 |
 | `invalid_json` | 类型、固定字段顺序、互斥、未知枚举值或跨字段约束失败 |
 
-静态校验成功不等于运行一定命中；继续用合成 fixture 运行 `simulate_rule_pack.py`，并用
-`self_test.py --root . --v2` 检查规范、228 条校验向量、202 条模拟向量与模板/fixture 自测。
+静态校验成功不等于运行一定命中；继续用合成 fixture 运行 `simulate_rule_pack.py --batch --check-expect --summary`。
+维护者可用 `self_test.py --root .` 检查规范、纯 v2 向量与模板/fixture 自测（通过输出 `PASS`）。
