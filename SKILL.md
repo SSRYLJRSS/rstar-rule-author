@@ -3,7 +3,7 @@ name: rstar-rule-author
 description: "按冻结的 rule-pack-v2 规范编写、校验、模拟 R星记账规则包（规则包 schema 2 严格 JSON 校验、--all-errors 多错收集、--human 中文错误与 --lint 静态提示；a11y/notice/ocr 合成 fixture 模拟（--batch 批量、--summary 中文覆盖表、--check-expect 期望核对）；make_fixture.py 生成最小合成样本（a11y/notice/ocr，可用 --expect 指定正例或反例））。真机采样走 R星 App 开发者通道 + 本机 adb 转发（a11y/notice/ocr，可调 depth），完整 JSON 先存本机 work/raw/ 再脱敏成 fixture；只在本机处理、不修改手机或账本、不上传不收集，规则与示例不含个人隐私；离线 Python 3.8+ 零依赖脚本，不自动安装或调用 adb。Use when authoring or updating a rule pack, checking strict JSON validation errors, simulating a11y/notice/OCR rules with fixtures captured via the Rstar developer channel or synthetic ones, or troubleshooting rule imports and updates."
 compatibility: "Python 3.8+ 标准库，零第三方依赖；真机采样走 R星 App 开发者通道 + 本机 adb 转发（Skill 脚本不调用 adb），不联网、不上传。"
 slug: rstar-rule-author
-version: 2.0.0
+version: 2.1.0
 displayName: "R星规则作者"
 summary: "按冻结的 rule-pack-v2 规范编写、校验、模拟 R星记账规则包；支持通过 R星 App 开发者通道 + 本机 adb 转发在本机采集用户手机上的真实 App 页面/通知/OCR 并脱敏，不上传、不收集，规则文件不含个人隐私。"
 license: LicenseRef-MITNC-1.0
