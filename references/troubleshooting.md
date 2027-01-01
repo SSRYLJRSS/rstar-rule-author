@@ -72,7 +72,7 @@
 - `missing_app_name`：`apps[]` 缺少 `name`。
 - `no_positive_when`：规则的 `when` 缺少正向条件（`activityIds`/`all`/`any` 或任何 v2 原子条件）。
 - `missing_examples`：规则缺 `examples` 或 `examples` 为空数组。
-- `missing_generic_version`：同一 `(scene, mode)` 组里只有带 `version` 的规则，缺少不带 `version` 的通用兜底。
+- `missing_generic_version`：同一 `(scene, mode)` 组里只有带 `version` 的规则，缺少不带 `version` 的通用兜底；仅以 `codes.max` 声明旧版退役上界的组除外。
 
 警告不改变退出码，也不影响运行时；按提示补齐即可。
 
@@ -85,6 +85,17 @@
 - `ignoreVersionPackages` 开启后按 App 声明顺序尝试当前模式规则，忽略版本条件与分组。
 - `overrides.scenes` 的 `{enabled:false}` → `scene_disabled`；`modesOff` 含当前模式 → `mode_disabled`。
 
+## 模拟输出字段与排障命令（`reasonCode` / `expectPath` / `expect.draft.occurredAtMs`）
+
+- **`simulate_rule_pack.py` 的 `--json` 与 `--summary` 互斥**（同时传会退出 `2`）；`--fixture` 与 `--batch`
+  也互斥。批量排障用 `--batch <dir> --check-expect --json`，读 `cases[].result.reasonCode`
+  （simulate 输出**无顶层 `reason` 字段**，也没有 `result.reason`；`reason` 仅在 validate 的 step 里有），
+  以及 `cases[].expectPath`（期望不符时的首个失配路径，如 `$.draft.occurredAtMs`）；单件排障用
+  `--fixture <f> --check-expect --json`。需要中文覆盖表时改传 `--summary`（不要与 `--json` 同传）。
+- 期望时间写 **`expect.draft.occurredAtMs`**（不是顶层 `timeMs`，也不是 `expect.timeMs`）：由
+  `compare_case_expect` 按子集语义对照模拟结果的 `result.draft.occurredAtMs`。期望不符时 `expectPath`
+  会指向具体子路径，按它回查规则的时间步骤或 fixture 的 `nowMs`/`utcOffsetMs`。
+
 ## fixture / overrides CLI 排障
 
 - `--fixture` 文件是 simulate case 对象（至少包含 `fixture` 对象；`expect` 与 `packs` 被忽略）；
@@ -96,16 +107,41 @@
 - `--batch` 收集目录内 `*.case.json`（递归子目录、忽略隐藏目录；或单个文件），单次最多 500 例、单文件 ≤2 MiB，编译一次 pack 后复用；
   `--summary` 输出中文覆盖表。
 
+## `notification_gate` 拒绝词排障
+
+- `notification_gate` 是引擎硬闸门：通知文本命中 `NOTIF_DENY_STATUS` 拒绝词或营销词就直接前置判
+  `notification_gate`（`draft:null`），**不能靠 `when` 绕过**。`NOTIF_DENY_STATUS` 共 28 词保持不变：
+  「退款 / 退回 / 待支付 / 待付款 / 未支付 / 支付失败 / 付款失败 / 交易失败 / 交易关闭 / 订单已关闭 /
+  已取消 / 验证码 / 物流 / 派送 / 签收 / 发货 / 账单提醒 / 还款 / 提现 / 转出 / 取出 / 充值 / 转入 /
+  提额 / 额度 / 报告 / 收益 / 先用后付」。
+- **强收款定向豁免（`NOTIF_RECEIVE_STRONG`）**：通知文本含「已成功收款 / 收款成功 / 收款到账」任一词时，
+  **仅**豁免 `NOTIF_DENY_STATUS` 中的「转入」（例如支付宝收款通知正文「已转入余额 会员海报免费领>>」），
+  并同时豁免营销词（`NOTIF_DENY_MARKETING` 7 词：「优惠券 / 消费券 / 红包 / 立减 / 满减 / 抽奖 / 积分」，
+  相当于按正向支出词处理）；`NOTIF_DENY_STATUS` 其余 **27 词在任何情况下绝不豁免**（即使同时命中强收款
+  词也照常拒绝，如「退款」+「已成功收款」+「转入」仍判 `notification_gate`）；不含强收款词时，含「转入」
+  仍被拒绝。
+- 强收款词只限上述 3 个，**不含**宽泛的「入账」「的收入」：理财/基金自动转入（如含「已入账」）、余额宝 /
+  零钱通转入、零钱提现等仍会被闸门拦下。这类通知**不能靠规则绕过**（加 `when` 也不行）：如实告诉用户它被
+  引擎硬闸门拦下，可改用 `a11y` / `ocr` 方式识别；若是合法收款通知仍被判 `notification_gate`，先核对是否
+  命中其余 27 词或营销词，或正文缺少上述 3 个强收款词。
+- 排障时先用 `--batch <dir> --check-expect --json` 看 `cases[].result.reasonCode` 是否落在
+  `notification_gate`（`draft:null`），再对照 `when`/正文是否含上述拒绝词或营销词；给规则加 `when`
+  收窄状态词不能解除闸门，只能确认被拒的原因。
+
 ## 真机采样与待真机验证
 
-- 真机采集通过 R星 App 开发者通道 + 本机 adb 转发在本机进行（不收集不上传，不修改手机或账本）；
+- 真机采集通过 R星 App 开发者通道本机进行（不收集不上传，不修改手机或账本）。**仅当用户把 R星「开发者选项」
+  页显示的连接命令原样贴给 Agent、或明确同意后**，才执行一次按页面实际端口的只读 `adb forward`（默认
+  `18765`，占用时顺延），同会话只读采集不再重复问；用户未明确同意前不提、不用任何 adb 命令，改用粘贴
+  脱敏文本或 `make_fixture.py` 合成样本。
   完整 JSON 先存本机 `work/raw/`，脱敏成最小正例/反例 fixture 后清理原始物与通道缓存；通道操作、
   `meta` 截断重试、OCR 不支持提示与错误码见 [device-sampling-optional.md](device-sampling-optional.md)。
 - 通道开不了或连不上时，先查 R星「设置 → 通用 → 关于上方『开发者选项』」开关、无障碍/通知权限、
-  `adb devices`、`adb forward` 与实际端口；不要把采集退回 adb 截图或界面 dump 模拟。
-- 深度不够时读 `meta.truncated`/`reason`，用 `?depth=40`/`?depth=64` 重试；仍采不全就如实告诉用户
+  用户是否允许了 USB 调试、转发端口是否指向实际端口；不要把采集退回 adb 截图或界面 dump 模拟
+  （`adb shell input`/`uiautomator`/`screencap`/`push` 一律禁止）。
+- 深度不够时读 `meta.truncated`/`reason`，用 `?depth=40`/`?depth=64` 重试（a11y 失败须逐页试探）；仍采不全就如实告诉用户
   「页面太深或节点太多，没采全」。OCR 返回 `api_below_31`/`no_arm64`/`engine_unavailable` 时用人话说明
-  本机不支持，不要绕回 adb 截图。
+  本机不支持，不要绕回 adb 截图。OCR 返回的 `activity` 可能滞后，不要用于 OCR 规则判断。
 - 暂未连机时用 `make_fixture.py` 分别生成最小正例（`--expect matched`）与反例（`--expect no_match`，
   配一段不会命中的 `--text`）；它只是合成推测，交付时对尚未真机确认的内容标「待真机验证」。
 - 规则与示例脱敏、不含个人隐私：不把真实账单、截图、商户、订单号、账户或令牌写入规则、示例或对话。

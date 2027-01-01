@@ -3,7 +3,7 @@
 本文件由仓库 `scripts/package_rule_skill.py` 生成；不修改任何规范或示例字节。
 
 - `v2/rule-pack-v2.md` ← `docs/rules/v2/rule-pack-v2.md`（逐字节原样复制，无头注）
-- `v2/rule-pack-v2.sha256` ← `docs/rules/v2/rule-pack-v2.sha256`（逐字节原样复制；校验和文件名 `rule-pack-v2.md`，SHA-256 `53044f32a9068148c474cffe6ec5a1dd1256f8c4a3746a7a61794d711903e87d`）
+- `v2/rule-pack-v2.sha256` ← `docs/rules/v2/rule-pack-v2.sha256`（逐字节原样复制；校验和文件名 `rule-pack-v2.md`，SHA-256 `90ca863a8fde25bdb1dca47e59acf700d7a7ba73470ecb186430bd5036a59dee`）
 - `v2/examples/`、`v2/test-vectors/`、`v2/references/` ← `docs/rules/v2/`（逐字节复制）
 - `scripts/` ← `skills/rstar-rule-author/scripts/`（逐字节复制，唯一实现）
 - `templates/` ← `skills/rstar-rule-author/templates/`（逐字节复制）

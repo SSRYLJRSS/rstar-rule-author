@@ -1,6 +1,6 @@
 # rstar-rule-author
 
-R星规则作者 Skill（版本 2.1.0）。
+R星规则作者 Skill（版本 2.2.1）。
 
 - 快速上手：[QUICKSTART.md](QUICKSTART.md)
 - Skill 说明：[SKILL.md](SKILL.md)
